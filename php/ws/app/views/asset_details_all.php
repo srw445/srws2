@@ -88,7 +88,7 @@
         
         <button type="submit" class="btn btn-outline-secondary btn-sm">絞り込む</button>
     </form>
-    <div style="max-width:1600px; max-height:700px; overflow:auto;">
+    <div style="max-width:1600px; max-height:840px; overflow:auto;">
         <table class="table table-hover table-sm" style="width:100%; margin-bottom:0;">
             <thead style="position:sticky; top:0; background:#fff; z-index:2;">
                 <tr>
