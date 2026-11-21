@@ -229,26 +229,24 @@
                 logging: false
             });
             
-            canvas.toBlob(async blob => {
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                const now = new Date();
-                const dateString = now.getFullYear() + 
-                    ('0' + (now.getMonth() + 1)).slice(-2) + 
-                    ('0' + now.getDate()).slice(-2) + '_' +
-                    ('0' + now.getHours()).slice(-2) +
-                    ('0' + now.getMinutes()).slice(-2) +
-                    ('0' + now.getSeconds()).slice(-2);
-                a.download = '資産明細_' + dateString + '.png';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-                
-                button.disabled = false;
-                button.textContent = '画像DL';
-            }, 'image/png');
+            const dataUrl = canvas.toDataURL('image/png');
+            const link = document.createElement('a');
+            link.href = dataUrl;
+            
+            const now = new Date();
+            const dateString = now.getFullYear() + 
+                ('0' + (now.getMonth() + 1)).slice(-2) + 
+                ('0' + now.getDate()).slice(-2) + '_' +
+                ('0' + now.getHours()).slice(-2) +
+                ('0' + now.getMinutes()).slice(-2) +
+                ('0' + now.getSeconds()).slice(-2);
+            link.download = '資産明細_' + dateString + '.png';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            button.disabled = false;
+            button.textContent = '画像DL';
         } catch (error) {
             console.error('Error:', error);
             alert('画像のダウンロードに失敗しました');
