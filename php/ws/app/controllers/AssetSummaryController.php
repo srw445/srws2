@@ -117,6 +117,7 @@ class AssetSummaryController {
         http_response_code(500);
         exit;
     }
+    public function delete_asset_manager() {
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['history_no'])) {
             $historyNo = $_POST['history_no'];
             $pdo = Database::getInstance();
