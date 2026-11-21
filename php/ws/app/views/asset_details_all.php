@@ -214,36 +214,30 @@
     <?php endif; ?>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script>
-    document.getElementById('downloadImageBtn').addEventListener('click', function() {
-        const originalTable = document.getElementById('assetDetailsTable');
+    document.getElementById('downloadImageBtn').addEventListener('click', async function() {
         const button = this;
         button.disabled = true;
         button.textContent = '処理中...';
         
-        // スクロール可能な親要素を取得
-        const scrollContainer = originalTable.closest('div[style*="overflow"]');
-        const originalHeight = scrollContainer ? scrollContainer.style.height : null;
-        const originalMaxHeight = scrollContainer ? scrollContainer.style.maxHeight : null;
-        const originalOverflow = scrollContainer ? scrollContainer.style.overflow : null;
-        
         try {
-            // 画像化用にテーブルをクローンして、スクロール制限を外す
-            if (scrollContainer) {
-                scrollContainer.style.maxHeight = 'none';
-                scrollContainer.style.height = 'auto';
-                scrollContainer.style.overflow = 'visible';
-            }
+            const tableElement = document.getElementById('assetDetailsTable');
             
-            html2canvas(originalTable, {
+            // テーブルのスクリーンショットを取得
+            const canvas = await html2canvas(tableElement, {
                 backgroundColor: '#ffffff',
-                scale: 2,
+                scale: 1.5,
                 logging: false,
-                allowTaint: true,
                 useCORS: true,
-                windowHeight: originalTable.scrollHeight
-            }).then(canvas => {
+                allowTaint: true,
+                imageTimeout: 0
+            });
+            
+            // Canvas を Blob に変換して送信
+            canvas.toBlob(blob => {
+                const url = URL.createObjectURL(blob);
                 const link = document.createElement('a');
-                link.href = canvas.toDataURL('image/png');
+                link.href = url;
+                
                 const now = new Date();
                 const dateString = now.getFullYear() + 
                     ('0' + (now.getMonth() + 1)).slice(-2) + 
@@ -252,44 +246,20 @@
                     ('0' + now.getMinutes()).slice(-2) +
                     ('0' + now.getSeconds()).slice(-2);
                 link.download = '資産明細_' + dateString + '.png';
+                link.style.display = 'none';
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
+                URL.revokeObjectURL(url);
                 
                 button.disabled = false;
                 button.textContent = '画像DL';
-                
-                // スタイルを元に戻す
-                if (scrollContainer) {
-                    if (originalHeight !== null) scrollContainer.style.height = originalHeight;
-                    if (originalMaxHeight !== null) scrollContainer.style.maxHeight = originalMaxHeight;
-                    if (originalOverflow !== null) scrollContainer.style.overflow = originalOverflow;
-                }
-            }).catch(error => {
-                console.error('画像化処理エラー:', error);
-                alert('画像のダウンロードに失敗しました');
-                button.disabled = false;
-                button.textContent = '画像DL';
-                
-                // スタイルを元に戻す
-                if (scrollContainer) {
-                    if (originalHeight !== null) scrollContainer.style.height = originalHeight;
-                    if (originalMaxHeight !== null) scrollContainer.style.maxHeight = originalMaxHeight;
-                    if (originalOverflow !== null) scrollContainer.style.overflow = originalOverflow;
-                }
-            });
+            }, 'image/png');
         } catch (error) {
-            console.error('エラー:', error);
-            alert('画像のダウンロード準備に失敗しました');
+            console.error('エラー詳細:', error);
+            alert('画像の生成に失敗しました。コンソールを確認してください。');
             button.disabled = false;
             button.textContent = '画像DL';
-            
-            // スタイルを元に戻す
-            if (scrollContainer) {
-                if (originalHeight !== null) scrollContainer.style.height = originalHeight;
-                if (originalMaxHeight !== null) scrollContainer.style.maxHeight = originalMaxHeight;
-                if (originalOverflow !== null) scrollContainer.style.overflow = originalOverflow;
-            }
         }
     });
     </script>
