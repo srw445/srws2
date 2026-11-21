@@ -87,9 +87,10 @@
         </select>
         
         <button type="submit" class="btn btn-outline-secondary btn-sm">絞り込む</button>
+        <button type="button" class="btn btn-outline-primary btn-sm" id="downloadImageBtn" style="margin-left: 10px;">画像DL</button>
     </form>
     <div style="max-width:1600px; max-height:840px; overflow:auto;">
-        <table class="table table-hover table-sm" style="width:100%; margin-bottom:0;">
+        <table class="table table-hover table-sm" id="assetDetailsTable" style="width:100%; margin-bottom:0;">
             <thead style="position:sticky; top:0; background:#fff; z-index:2;">
                 <tr>
                     <th>履歴番号</th>
@@ -211,5 +212,42 @@
         });
         </script>
     <?php endif; ?>
-</body>
-</html>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+    document.getElementById('downloadImageBtn').addEventListener('click', function() {
+        const table = document.getElementById('assetDetailsTable');
+        const button = this;
+        button.disabled = true;
+        button.textContent = '処理中...';
+        
+        html2canvas(table, {
+            backgroundColor: '#ffffff',
+            scale: 2,
+            logging: false,
+            allowTaint: true,
+            useCORS: true
+        }).then(canvas => {
+            const link = document.createElement('a');
+            link.href = canvas.toDataURL('image/png');
+            const now = new Date();
+            const dateString = now.getFullYear() + 
+                ('0' + (now.getMonth() + 1)).slice(-2) + 
+                ('0' + now.getDate()).slice(-2) + '_' +
+                ('0' + now.getHours()).slice(-2) +
+                ('0' + now.getMinutes()).slice(-2) +
+                ('0' + now.getSeconds()).slice(-2);
+            link.download = '資産明細_' + dateString + '.png';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            button.disabled = false;
+            button.textContent = '画像DL';
+        }).catch(error => {
+            console.error('画像化処理エラー:', error);
+            alert('画像のダウンロードに失敗しました');
+            button.disabled = false;
+            button.textContent = '画像DL';
+        });
+    });
+    </script>
