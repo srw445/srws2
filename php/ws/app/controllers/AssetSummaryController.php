@@ -54,69 +54,6 @@ class AssetSummaryController {
             : AssetSummary::getCategorySummary($pdo, (int)$selectedHistoryNo);
         include __DIR__ . '/../views/asset_summaries_all.php';
     }
-    public function export_asset_details_image() {
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || empty($_POST['table_html'])) {
-            http_response_code(400);
-            exit;
-        }
-        
-        $tableHTML = (string)($_POST['table_html'] ?? '');
-        
-        // 簡単なHTMLテンプレートを作成
-        $html = '<!DOCTYPE html>
-<html lang="ja">
-<head>
-    <meta charset="UTF-8">
-    <style>
-        body { font-family: "MS Gothic", "ゴシック", sans-serif; margin: 10px; }
-        table { border-collapse: collapse; width: 100%; font-size: 11px; }
-        th, td { border: 1px solid #999; padding: 4px; text-align: left; }
-        th { background-color: #f0f0f0; font-weight: bold; }
-        td { vertical-align: top; }
-        .text-danger { color: #dc3545; }
-    </style>
-</head>
-<body>
-' . $tableHTML . '
-</body>
-</html>';
-        
-        // html2canvasサーバー側ラッパーの使用、またはシンプルなPNGを生成
-        require_once __DIR__ . '/../../../vendor/autoload.php';
-        
-        // imagemagickまたはgdが利用可能か確認
-        if (function_exists('imagecreate')) {
-            // GDで基本的な画像を生成
-            $width = 1200;
-            $height = 800;
-            $image = imagecreatetruecolor($width, $height);
-            $white = imagecolorallocate($image, 255, 255, 255);
-            $black = imagecolorallocate($image, 0, 0, 0);
-            imagefill($image, 0, 0, $white);
-            
-            // テキストレンダリング（簡易版）
-            $y = 20;
-            $lines = explode('<tr>', $tableHTML);
-            foreach (array_slice($lines, 0, 20) as $line) {
-                preg_match('/<td[^>]*>([^<]*)<\/td>/u', $line, $matches);
-                if (!empty($matches[1])) {
-                    $text = strip_tags(html_entity_decode($matches[1], ENT_QUOTES, 'UTF-8'));
-                    imagestring($image, 2, 10, $y, mb_substr($text, 0, 80), $black);
-                    $y += 15;
-                }
-            }
-            
-            header('Content-Type: image/png');
-            header('Content-Disposition: attachment; filename="export.png"');
-            imagepng($image);
-            imagedestroy($image);
-            exit;
-        }
-        
-        // フォールバック：html2canvasをNodeで処理するか、エラーを返す
-        http_response_code(500);
-        exit;
-    }
     public function delete_asset_manager() {
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['history_no'])) {
             $historyNo = $_POST['history_no'];
