@@ -87,7 +87,7 @@
         </select>
         
         <button type="submit" class="btn btn-outline-secondary btn-sm">絞り込む</button>
-        <button type="button" class="btn btn-outline-primary btn-sm" id="downloadImageBtn" style="margin-left: 10px;">画像DL</button>
+        <button type="button" class="btn btn-outline-primary btn-sm" id="downloadImageBtn" style="margin-left: 10px;">CSV DL</button>
     </form>
     <div style="max-width:1600px; max-height:840px; overflow:auto;">
         <table class="table table-hover table-sm" id="assetDetailsTable" style="width:100%; margin-bottom:0;">
@@ -212,26 +212,30 @@
         });
         </script>
     <?php endif; ?>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script>
-    document.getElementById('downloadImageBtn').addEventListener('click', async function() {
+    document.getElementById('downloadImageBtn').addEventListener('click', function() {
         const button = this;
         button.disabled = true;
         button.textContent = '処理中...';
         
         try {
             const tableElement = document.getElementById('assetDetailsTable');
+            const rows = tableElement.querySelectorAll('tr');
+            let csv = '\uFEFF'; // BOM for Excel UTF-8
             
-            const canvas = await html2canvas(tableElement, {
-                backgroundColor: '#ffffff',
-                scale: 2,
-                useCORS: true,
-                logging: false
+            rows.forEach(row => {
+                const cols = row.querySelectorAll('th, td');
+                const rowData = Array.from(cols).map(col => {
+                    const text = col.textContent.trim();
+                    return '"' + text.replace(/"/g, '""') + '"';
+                }).join(',');
+                csv += rowData + '\r\n';
             });
             
-            const dataUrl = canvas.toDataURL('image/png');
+            const blob = new Blob([csv], { type: 'text/csv; charset=utf-8;' });
             const link = document.createElement('a');
-            link.href = dataUrl;
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
             
             const now = new Date();
             const dateString = now.getFullYear() + 
@@ -240,18 +244,19 @@
                 ('0' + now.getHours()).slice(-2) +
                 ('0' + now.getMinutes()).slice(-2) +
                 ('0' + now.getSeconds()).slice(-2);
-            link.download = '資産明細_' + dateString + '.png';
+            link.setAttribute('download', '資産明細_' + dateString + '.csv');
+            link.style.visibility = 'hidden';
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
             
             button.disabled = false;
-            button.textContent = '画像DL';
+            button.textContent = 'CSV DL';
         } catch (error) {
             console.error('Error:', error);
-            alert('画像のダウンロードに失敗しました');
+            alert('ダウンロードに失敗しました');
             button.disabled = false;
-            button.textContent = '画像DL';
+            button.textContent = 'CSV DL';
         }
     });
     </script>
