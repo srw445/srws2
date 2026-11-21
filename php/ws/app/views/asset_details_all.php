@@ -89,7 +89,7 @@
         <button type="submit" class="btn btn-outline-secondary btn-sm">絞り込む</button>
         <button type="button" class="btn btn-outline-primary btn-sm" id="downloadImageBtn" style="margin-left: 10px;">画像DL</button>
     </form>
-    <div style="max-width:1600px; max-height:840px; overflow:auto;">
+    <div id="tableContainer" style="max-width:1600px; max-height:840px; overflow:auto;">
         <table class="table table-hover table-sm" id="assetDetailsTable" style="width:100%; margin-bottom:0;">
             <thead style="position:sticky; top:0; background:#fff; z-index:2;">
                 <tr>
@@ -220,44 +220,46 @@
         button.textContent = '処理中...';
         
         try {
-            const tableElement = document.getElementById('assetDetailsTable');
+            const tableContainer = document.getElementById('tableContainer');
+            const tableHTML = tableContainer.innerHTML;
             
-            // テーブルのスクリーンショットを取得
-            const canvas = await html2canvas(tableElement, {
-                backgroundColor: '#ffffff',
-                scale: 1.5,
-                logging: false,
-                useCORS: true,
-                allowTaint: true,
-                imageTimeout: 0
+            // サーバーにテーブルHTMLを送信して画像化
+            const response = await fetch('?action=export_asset_details_image', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: 'table_html=' + encodeURIComponent(tableHTML)
             });
             
-            // Canvas を Blob に変換して送信
-            canvas.toBlob(blob => {
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement('a');
-                link.href = url;
-                
-                const now = new Date();
-                const dateString = now.getFullYear() + 
-                    ('0' + (now.getMonth() + 1)).slice(-2) + 
-                    ('0' + now.getDate()).slice(-2) + '_' +
-                    ('0' + now.getHours()).slice(-2) +
-                    ('0' + now.getMinutes()).slice(-2) +
-                    ('0' + now.getSeconds()).slice(-2);
-                link.download = '資産明細_' + dateString + '.png';
-                link.style.display = 'none';
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-                URL.revokeObjectURL(url);
-                
-                button.disabled = false;
-                button.textContent = '画像DL';
-            }, 'image/png');
+            if (!response.ok) {
+                throw new Error('Server error: ' + response.status);
+            }
+            
+            const blob = await response.blob();
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            
+            const now = new Date();
+            const dateString = now.getFullYear() + 
+                ('0' + (now.getMonth() + 1)).slice(-2) + 
+                ('0' + now.getDate()).slice(-2) + '_' +
+                ('0' + now.getHours()).slice(-2) +
+                ('0' + now.getMinutes()).slice(-2) +
+                ('0' + now.getSeconds()).slice(-2);
+            link.download = '資産明細_' + dateString + '.png';
+            link.style.display = 'none';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            
+            button.disabled = false;
+            button.textContent = '画像DL';
         } catch (error) {
             console.error('エラー詳細:', error);
-            alert('画像の生成に失敗しました。コンソールを確認してください。');
+            alert('画像の生成に失敗しました。ブラウザのコンソールを確認してください。');
             button.disabled = false;
             button.textContent = '画像DL';
         }

@@ -63,6 +63,7 @@ require_once '../app/controllers/ExamStudyController.php';
     'asset_summaries_all' => [AssetSummaryController::class, 'all_summaries'],
     'import_asset_file' => [AssetSummaryController::class, 'import_asset_file'],
     'delete_asset_manager' => [AssetSummaryController::class, 'delete_asset_manager'],
+    'export_asset_details_image' => [AssetSummaryController::class, 'export_asset_details_image'],
     'freee_transaction' => [FreeeTransactionController::class, 'index'],
     'freee_transaction_summary' => [FreeeTransactionController::class, 'summary'],
     'import_freee_transaction' => [FreeeTransactionController::class, 'import_freee_transaction'],
