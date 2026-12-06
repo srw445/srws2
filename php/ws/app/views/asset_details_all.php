@@ -13,7 +13,13 @@
     </div>
     <?php
     $assetCodeFilter = (string)($_GET['asset_code_filter'] ?? '');
+    $assetKubunFilter = (string)($_GET['asset_kubun_filter'] ?? '');
+    $historyNoFilter = (string)($_GET['history_no_filter'] ?? '');
+    
     $assetCodes = array_unique(array_map('strval', array_column($assetDetails, '資産コード')));
+    $assetKubuns = array_unique(array_map('strval', array_column($assetDetails, '資産区分コード')));
+    $historyNos = array_unique(array_map('strval', array_column($assetDetails, '履歴番号')));
+    
     $assetShortNames = [];
     foreach ($assetDetails as $row) {
         $assetCode = (string)($row['資産コード'] ?? '');
@@ -21,12 +27,32 @@
             $assetShortNames[$assetCode] = (string)($row['資産略名'] ?? '');
         }
     }
+    
+    $assetKubunNames = [];
+    foreach ($assetDetails as $row) {
+        $assetKubun = (string)($row['資産区分コード'] ?? '');
+        if (!array_key_exists($assetKubun, $assetKubunNames)) {
+            $assetKubunNames[$assetKubun] = (string)($row['資産区分略名'] ?? '');
+        }
+    }
+    
     sort($assetCodes, SORT_NATURAL);
-    $filteredAssetDetails = $assetCodeFilter === ''
-        ? $assetDetails
-        : array_values(array_filter($assetDetails, static function ($row) use ($assetCodeFilter) {
-            return (string)($row['資産コード'] ?? '') === $assetCodeFilter;
-        }));
+    sort($assetKubuns, SORT_NATURAL);
+    rsort($historyNos, SORT_NATURAL | SORT_NUMERIC);
+    
+    $filteredAssetDetails = array_values(array_filter($assetDetails, static function ($row) use ($assetCodeFilter, $assetKubunFilter, $historyNoFilter) {
+        $matches = true;
+        if ($assetCodeFilter !== '' && (string)($row['資産コード'] ?? '') !== $assetCodeFilter) {
+            $matches = false;
+        }
+        if ($assetKubunFilter !== '' && (string)($row['資産区分コード'] ?? '') !== $assetKubunFilter) {
+            $matches = false;
+        }
+        if ($historyNoFilter !== '' && (string)($row['履歴番号'] ?? '') !== $historyNoFilter) {
+            $matches = false;
+        }
+        return $matches;
+    }));
     ?>
     <form method="get" action="" style="margin-bottom: 10px;">
         <input type="hidden" name="action" value="asset_details_all">
@@ -39,10 +65,32 @@
                 </option>
             <?php endforeach; ?>
         </select>
+        
+        <label for="asset_kubun_filter" style="margin-left: 20px;">資産区分:</label>
+        <select name="asset_kubun_filter" id="asset_kubun_filter" class="form-select" style="width: 200px; display: inline-block;">
+            <option value="">すべて表示</option>
+            <?php foreach ($assetKubuns as $assetKubun): ?>
+                <option value="<?= htmlspecialchars($assetKubun) ?>" <?= $assetKubunFilter === $assetKubun ? 'selected' : '' ?>>
+                    <?= htmlspecialchars($assetKubun . ':' . ($assetKubunNames[$assetKubun] ?? '')) ?>
+                </option>
+            <?php endforeach; ?>
+        </select>
+        
+        <label for="history_no_filter" style="margin-left: 20px;">履歴番号:</label>
+        <select name="history_no_filter" id="history_no_filter" class="form-select" style="width: 150px; display: inline-block;">
+            <option value="">すべて表示</option>
+            <?php foreach ($historyNos as $historyNo): ?>
+                <option value="<?= htmlspecialchars($historyNo) ?>" <?= $historyNoFilter === $historyNo ? 'selected' : '' ?>>
+                    <?= htmlspecialchars($historyNo) ?>
+                </option>
+            <?php endforeach; ?>
+        </select>
+        
         <button type="submit" class="btn btn-outline-secondary btn-sm">絞り込む</button>
+        <button type="button" class="btn btn-outline-primary btn-sm" id="downloadImageBtn" style="margin-left: 10px;">CSV DL</button>
     </form>
-    <div style="max-width:1600px; max-height:700px; overflow:auto;">
-        <table class="table table-hover table-sm" style="width:100%; margin-bottom:0;">
+    <div style="max-width:1600px; max-height:840px; overflow:auto;">
+        <table class="table table-hover table-sm" id="assetDetailsTable" style="width:100%; margin-bottom:0;">
             <thead style="position:sticky; top:0; background:#fff; z-index:2;">
                 <tr>
                     <th>履歴番号</th>
@@ -164,5 +212,51 @@
         });
         </script>
     <?php endif; ?>
-</body>
-</html>
+    <script>
+    document.getElementById('downloadImageBtn').addEventListener('click', function() {
+        const button = this;
+        button.disabled = true;
+        button.textContent = '処理中...';
+        
+        try {
+            const tableElement = document.getElementById('assetDetailsTable');
+            const rows = tableElement.querySelectorAll('tr');
+            let csv = '\uFEFF'; // BOM for Excel UTF-8
+            
+            rows.forEach(row => {
+                const cols = row.querySelectorAll('th, td');
+                const rowData = Array.from(cols).map(col => {
+                    const text = col.textContent.trim();
+                    return '"' + text.replace(/"/g, '""') + '"';
+                }).join(',');
+                csv += rowData + '\r\n';
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv; charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            
+            const now = new Date();
+            const dateString = now.getFullYear() + 
+                ('0' + (now.getMonth() + 1)).slice(-2) + 
+                ('0' + now.getDate()).slice(-2) + '_' +
+                ('0' + now.getHours()).slice(-2) +
+                ('0' + now.getMinutes()).slice(-2) +
+                ('0' + now.getSeconds()).slice(-2);
+            link.setAttribute('download', '資産明細_' + dateString + '.csv');
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            button.disabled = false;
+            button.textContent = 'CSV DL';
+        } catch (error) {
+            console.error('Error:', error);
+            alert('ダウンロードに失敗しました');
+            button.disabled = false;
+            button.textContent = 'CSV DL';
+        }
+    });
+    </script>
