@@ -31,6 +31,7 @@
             ['label' => '住民税', 'action' => 'resident_tax'],
             ['label' => 'カレンダー', 'action' => 'calendar'],
             ['label' => '試験学習', 'action' => 'exam_study'],
+            ['label' => '健康管理', 'action' => 'health_check'],
         ];
     ?>
     <div class="table-responsive" style="max-width: 1100px;">

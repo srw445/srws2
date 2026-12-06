@@ -21,6 +21,7 @@ require_once '../app/controllers/FreeeTransactionController.php';
 require_once '../app/controllers/ResidentTaxController.php';
 require_once '../app/controllers/CalendarController.php';
 require_once '../app/controllers/ExamStudyController.php';
+require_once '../app/controllers/HealthCheckController.php';
 
  $routes = [
     'asset_master' => [AssetMasterController::class, 'index'],
@@ -69,6 +70,12 @@ require_once '../app/controllers/ExamStudyController.php';
     'resident_tax' => [ResidentTaxController::class, 'index'],
     'calendar' => [CalendarController::class, 'index'],
     'exam_study' => [ExamStudyController::class, 'index'],
+    'health_check' => [HealthCheckController::class, 'index'],
+    'add_health_check' => [HealthCheckController::class, 'add'],
+    'insert_health_check' => [HealthCheckController::class, 'insert'],
+    'edit_health_check' => [HealthCheckController::class, 'edit'],
+    'update_health_check' => [HealthCheckController::class, 'update'],
+    'delete_health_check' => [HealthCheckController::class, 'delete'],
 ];
 
 $action = isset($_GET['action']) ? $_GET['action'] : 'login';
