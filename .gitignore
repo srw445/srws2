@@ -7,10 +7,18 @@ php/ws/vendor/
 php/ws/temp/
 
 python/notify/build/
+python/notify/dist/
 python/notify/config.json
 python/notify/notify.log
 python/notify/notify.spec
 python/notify/resources/
+
+python/notify2/build/
+python/notify2/dist/
+python/notify2/config.json
+python/notify2/notify.log
+python/notify2/notify.spec
+python/notify2/resources/
 
 python/testcode/tests/result.txt
 
@@ -18,6 +26,7 @@ python/ws_test/results/
 
 *.user
 *.pyc
+*.spec
 *.log
 settings.json
 **/.vs/
