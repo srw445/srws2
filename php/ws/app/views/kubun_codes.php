@@ -41,6 +41,9 @@ function sort_link_kubun($label, $column, $currentSort, $currentOrder) {
         </select>
         <button type="submit" class="btn btn-outline-secondary btn-sm">絞り込む</button>
     </form>
+    <div style="font-size: 0.85rem; color: #666; margin-bottom: 1px; margin-top: 8px;">
+        件数: <strong><?= count($records) ?></strong>
+    </div>
     <div style="max-height: 700px; overflow-y: auto; margin-top: 30px;">
     <table class="table table-hover table-sm" style="width: 100%;">
         <thead style="position: sticky; top: 0; background: white;">

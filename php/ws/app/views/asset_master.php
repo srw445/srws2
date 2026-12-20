@@ -13,6 +13,9 @@
         <button type="button" class="btn btn-outline-primary" onclick="location.href='?action=main'">戻る</button>
         <button type="button" class="btn btn-outline-primary" onclick="location.href='?action=add_asset_master'">追加</button>
     </div>
+    <div style="font-size: 0.85rem; color: #666; margin-bottom: 1px;">
+        件数: <strong><?= count($records ?? []) ?></strong>
+    </div>
     <div style="max-height: 700px; overflow-y: auto; margin-top: 30px;">
     <table class="table table-hover table-sm" style="width: 100%;">
         <thead style="position: sticky; top: 0; background: white;">

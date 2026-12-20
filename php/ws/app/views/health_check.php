@@ -72,6 +72,10 @@
 
         <?php $records = $records ?? []; ?>
         
+        <div style="font-size: 0.85rem; color: #666; margin-bottom: 1px;">
+            件数: <strong><?= count($records) ?></strong>
+        </div>
+        
         <?php if (!empty($records)): ?>
             <!-- 最新の検診データサマリー -->
             <div class="summary-box">

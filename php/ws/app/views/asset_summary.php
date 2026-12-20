@@ -21,6 +21,9 @@
         <button type="button" class="btn btn-outline-primary" onclick="location.href='?action=asset_details_all'">資産明細</button>
         <button type="button" class="btn btn-outline-primary" onclick="location.href='?action=asset_summaries_all'">資産集計</button>
     </div>
+    <div style="font-size: 0.85rem; color: #666; margin-bottom: 1px;">
+        件数: <strong><?= count($assets ?? []) ?></strong>
+    </div>
     <div class="mt-4" style="max-width:1600px;">
         <h5>資産集計</h5>
     </div>
@@ -120,6 +123,9 @@
     </div>
     <div class="mt-4" style="max-width:1600px;">
         <h5>資産明細</h5>
+        <div style="font-size: 0.85rem; color: #666; margin-bottom: 1px;">
+            件数: <strong><?= count($assetDetails ?? []) ?></strong>
+        </div>
         <div style="max-height:600px; overflow-y:auto;">
             <table class="table table-hover table-sm" style="margin-bottom:0;">
                 <thead style="position: sticky; top: 0; background: #fff; z-index: 2;">
