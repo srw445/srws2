@@ -2,56 +2,121 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <link href="/ws/vendor/bootstrap-5.3.0-dist/css/bootstrap.min.css" rel="stylesheet">
     <script src="/ws/vendor/bootstrap-5.3.0-dist/js/bootstrap.bundle.min.js"></script>
     <title>映像記録追加</title>
 </head>
-<body class="bg-body-secondary">
+<body class="bg-body-tertiary">
     <?php include __DIR__.'/login_user.php'; ?>
-    <h2>映像記録追加</h2>
-    <div style="margin-bottom: 10px;">
-        <button type="button" class="btn btn-outline-primary" onclick="location.href='?action=video_records'">戻る</button>
-        <button type="submit" class="btn btn-outline-primary" form="addForm">追加</button>
-    </div>
-    <form id="addForm" action="?action=insert_video_record" method="post">
-        <table>
-            <tr><td>年月日:</td><td><input type="date" name="年月日" value=""></td></tr>
-            <tr><td>タイトル:</td><td><input type="text" name="タイトル" value="" style="width: 400px;"></td></tr>
-            <tr><td>監督:</td><td><input type="text" name="監督" value="" style="width: 400px;"></td></tr>
-            <tr><td>主演:</td><td><input type="text" name="主演" value="" style="width: 400px;"></td></tr>
-            <tr><td>映像区分:</td><td>
-                <?php
-                require_once __DIR__ . '/../models/KubunCode.php';
-                $kubunModel = new KubunCode();
-                $kubunList = $kubunModel->getKubunCodes('区分コード', 'ASC');
-                ?>
-                <select name="映像区分" class="form-select" style="width: 400px;">
-                <option value="">選択してください</option>
-                <?php foreach ($kubunList as $kubun) {
-                    if ($kubun['区分コード'] === '00800') {
-                        echo '<option value="' . htmlspecialchars($kubun['コード']) . '">' . htmlspecialchars($kubun['コード名']) . '</option>';
-                    }
-                } ?>
-                </select>
-            </td></tr>
-            <tr><td>映画館:</td><td><input type="text" name="映画館" value="" style="width: 400px;"></td></tr>
-            <tr><td>評価:</td><td>
-                <?php
-                require_once __DIR__ . '/../models/KubunCode.php';
-                $kubunModel = new KubunCode();
-                $evalList = $kubunModel->getKubunCodes('区分コード', 'ASC');
-                ?>
-                <select name="評価" class="form-select" style="width: 400px;">
-                <option value="">選択してください</option>
-                <?php foreach ($evalList as $kubun) {
-                    if ($kubun['区分コード'] === '00200') {
-                        echo '<option value="' . htmlspecialchars($kubun['コード']) . '">' . htmlspecialchars($kubun['コード名']) . '</option>';
-                    }
-                } ?>
-                </select>
-            </td></tr>
-            <tr><td>備考:</td><td><textarea name="備考" style="width: 400px;"></textarea></td></tr>
-        </table>
-    </form>
+    <main class="container py-4">
+        <header class="mb-4">
+            <p class="text-primary fw-semibold mb-1">映像記録</p>
+            <h1 class="h2 mb-2">作品を記録する</h1>
+            <p class="text-body-secondary mb-0">
+                作品情報や鑑賞日、評価を入力して記録に追加します。
+            </p>
+        </header>
+
+        <form id="addForm" action="?action=insert_video_record" method="post">
+            <section class="card shadow-sm mb-4" aria-labelledby="work-info-heading">
+                <div class="card-header bg-white py-3">
+                    <h2 id="work-info-heading" class="h5 mb-0">作品情報</h2>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="title" class="form-label">タイトル</label>
+                            <input type="text" class="form-control" id="title"
+                                   name="タイトル" autocomplete="off">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="director" class="form-label">監督</label>
+                            <input type="text" class="form-control" id="director"
+                                   name="監督" autocomplete="off">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="lead-actor" class="form-label">主演</label>
+                            <input type="text" class="form-control" id="lead-actor"
+                                   name="主演" autocomplete="off">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card shadow-sm mb-4" aria-labelledby="viewing-info-heading">
+                <div class="card-header bg-white py-3">
+                    <h2 id="viewing-info-heading" class="h5 mb-0">鑑賞情報</h2>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <label for="viewing-date" class="form-label">年月日</label>
+                            <input type="date" class="form-control" id="viewing-date"
+                                   name="年月日">
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="video-type" class="form-label">映像区分</label>
+                            <?php
+                            require_once __DIR__ . '/../models/KubunCode.php';
+                            $kubunModel = new KubunCode();
+                            $kubunList = $kubunModel->getKubunCodes('区分コード', 'ASC');
+                            ?>
+                            <select class="form-select" id="video-type" name="映像区分">
+                                <option value="">選択してください</option>
+                                <?php foreach ($kubunList as $kubun) {
+                                    if ($kubun['区分コード'] === '00800') {
+                                        echo '<option value="' . htmlspecialchars($kubun['コード']) .
+                                            '">' . htmlspecialchars($kubun['コード名']) . '</option>';
+                                    }
+                                } ?>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label for="cinema" class="form-label">映画館</label>
+                            <input type="text" class="form-control" id="cinema" name="映画館">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card shadow-sm mb-4" aria-labelledby="notes-heading">
+                <div class="card-header bg-white py-3">
+                    <h2 id="notes-heading" class="h5 mb-0">評価・メモ</h2>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="rating" class="form-label">評価</label>
+                            <?php
+                            $evalList = $kubunModel->getKubunCodes('区分コード', 'ASC');
+                            ?>
+                            <select class="form-select" id="rating" name="評価">
+                                <option value="">選択してください</option>
+                                <?php foreach ($evalList as $kubun) {
+                                    if ($kubun['区分コード'] === '00200') {
+                                        echo '<option value="' . htmlspecialchars($kubun['コード']) .
+                                            '">' . htmlspecialchars($kubun['コード名']) . '</option>';
+                                    }
+                                } ?>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label for="notes" class="form-label">備考</label>
+                            <textarea class="form-control" id="notes" name="備考"
+                                      rows="4"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="d-flex flex-column-reverse flex-sm-row justify-content-between gap-2">
+                <a href="?action=video_records" class="btn btn-outline-secondary">
+                    一覧に戻る
+                </a>
+                <button type="submit" class="btn btn-primary px-4">記録を追加</button>
+            </div>
+        </form>
+    </main>
 </body>
 </html>

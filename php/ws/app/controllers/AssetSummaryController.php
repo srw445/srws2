@@ -89,6 +89,15 @@ class AssetSummaryController {
         }
         $targetPath = $uploadDir . $filename;
         if (move_uploaded_file($_FILES['import_file']['tmp_name'], $targetPath)) {
+            $content = file_get_contents($targetPath);
+            if ($content === false || file_put_contents(
+                $targetPath,
+                str_replace([',', '\\'], '', $content)
+            ) === false) {
+                $_SESSION['asset_import_error'] = 'ファイルを取り込めませんでした。';
+                header('Location: ?action=asset_summary');
+                exit;
+            }
             // TSVファイルを資産管理明細テーブルに取り込む
             $pdo = Database::getInstance();
             $userId = $_SESSION['user_id'] ?? '';

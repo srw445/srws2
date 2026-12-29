@@ -148,16 +148,6 @@
             background: #d63447;
             text-decoration: none;
         }
-        .record-count {
-            font-size: 0.85rem;
-            color: #666;
-            margin-bottom: 20px;
-            padding: 10px 15px;
-            background: white;
-            border-radius: 8px;
-            display: inline-block;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-        }
         .video-category {
             display: inline-block;
             padding: 3px 8px;
@@ -206,10 +196,6 @@
         </div>
         
         <?php $records = $records ?? []; $totals = $totals ?? []; ?>
-        
-        <div class="record-count">
-            📊 件数: <strong><?= count($records) ?></strong>
-        </div>
         
         <div class="stats-grid">
             <div class="stat-card">
