@@ -93,10 +93,14 @@
             background: white;
             border-radius: 10px;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-            overflow: hidden;
+            overflow-x: auto;
             max-height: 700px;
             overflow-y: auto;
             margin-top: 10px;
+        }
+        .table-wrapper .date-column {
+            min-width: 125px;
+            white-space: nowrap;
         }
         .table-wrapper table {
             margin-bottom: 0;
@@ -104,23 +108,26 @@
         .table-wrapper table thead {
             position: sticky;
             top: 0;
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-            color: white;
+            background: #f1f3f5;
+            color: #212529;
             z-index: 10;
         }
-        .table-wrapper table th {
+        .table-wrapper .table > thead > tr > th {
             border: none;
             padding: 12px;
             font-weight: 600;
             font-size: 0.9rem;
+            background: #f1f3f5;
+            color: #212529;
         }
-        .table-wrapper table th a {
-            color: white;
+        .table-wrapper .table > thead > tr > th a {
+            color: #212529;
             text-decoration: none;
         }
-        .table-wrapper table th a:hover {
+        .table-wrapper .table > thead > tr > th a:hover {
+            color: #c92a45;
             text-decoration: underline;
-            opacity: 0.8;
+            opacity: 1;
         }
         .table-wrapper table tbody tr {
             border-bottom: 1px solid #eee;
@@ -141,6 +148,7 @@
             text-decoration: none;
             border-radius: 5px;
             font-size: 0.85rem;
+            white-space: nowrap;
             transition: all 0.2s ease;
             display: inline-block;
         }
@@ -222,7 +230,7 @@
                             return "<a href='$url'>$label $arrow</a>";
                         }
                         
-                        echo "<th>" . sort_link('年月日', '年月日', $sort, $order) . "</th>";
+                        echo "<th class=\"date-column\">" . sort_link('年月日', '年月日', $sort, $order) . "</th>";
                         echo "<th>" . sort_link('映像区分', '映像区分', $sort, $order) . "</th>";
                         echo "<th>" . sort_link('タイトル', 'タイトル', $sort, $order) . "</th>";
                         echo "<th>" . sort_link('監督', '監督', $sort, $order) . "</th>";
@@ -235,7 +243,7 @@
                 <tbody>
                     <?php foreach ($records as $record): ?>
                         <tr>
-                            <td><?php echo htmlspecialchars($record['年月日'] ?? ''); ?></td>
+                            <td class="date-column"><?php echo htmlspecialchars($record['年月日'] ?? ''); ?></td>
                             <td>
                                 <?php 
                                 $category = htmlspecialchars($record['映像区分コード名'] ?? '');

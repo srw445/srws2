@@ -68,12 +68,12 @@
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            margin-bottom: 30px;
+            gap: 12px;
+            margin-bottom: 18px;
         }
         .stat-card {
             background: white;
-            padding: 20px;
+            padding: 13px 16px;
             border-radius: 10px;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
             border-left: 4px solid #667eea;
@@ -81,49 +81,55 @@
         .stat-label {
             font-size: 0.85rem;
             color: #666;
-            margin-bottom: 8px;
+            margin-bottom: 3px;
             font-weight: 500;
         }
         .stat-value {
-            font-size: 1.8rem;
+            font-size: 1.35rem;
+            line-height: 1.25;
             font-weight: bold;
             color: #667eea;
         }
         .author-section {
             background: white;
-            padding: 25px;
+            padding: 14px 16px;
             border-radius: 10px;
-            margin-bottom: 30px;
+            margin-bottom: 18px;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
         }
         .author-section h6 {
-            font-size: 1rem;
+            font-size: 0.95rem;
             font-weight: bold;
-            margin-bottom: 15px;
+            margin-bottom: 7px;
             color: #333;
         }
         .author-table {
-            font-size: 0.9rem;
+            font-size: 0.85rem;
+            margin-bottom: 0;
         }
         .author-table th {
             background: #f8f9fa;
             border: none;
             font-weight: 600;
             color: #333;
-            padding: 10px;
+            padding: 5px 10px;
         }
         .author-table td {
-            padding: 10px;
+            padding: 5px 10px;
             border-bottom: 1px solid #eee;
         }
         .table-wrapper {
             background: white;
             border-radius: 10px;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-            overflow: hidden;
+            overflow-x: auto;
             max-height: 700px;
             overflow-y: auto;
             margin-top: 10px;
+        }
+        .table-wrapper .date-column {
+            min-width: 125px;
+            white-space: nowrap;
         }
         .table-wrapper table {
             margin-bottom: 0;
@@ -131,23 +137,26 @@
         .table-wrapper table thead {
             position: sticky;
             top: 0;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
+            background: #f1f3f5;
+            color: #212529;
             z-index: 10;
         }
-        .table-wrapper table th {
+        .table-wrapper .table > thead > tr > th {
             border: none;
             padding: 12px;
             font-weight: 600;
             font-size: 0.9rem;
+            background: #f1f3f5;
+            color: #212529;
         }
-        .table-wrapper table th a {
-            color: white;
+        .table-wrapper .table > thead > tr > th a {
+            color: #212529;
             text-decoration: none;
         }
-        .table-wrapper table th a:hover {
+        .table-wrapper .table > thead > tr > th a:hover {
+            color: #5b3fa3;
             text-decoration: underline;
-            opacity: 0.8;
+            opacity: 1;
         }
         .table-wrapper table tbody tr {
             border-bottom: 1px solid #eee;
@@ -168,6 +177,7 @@
             text-decoration: none;
             border-radius: 5px;
             font-size: 0.85rem;
+            white-space: nowrap;
             transition: all 0.2s ease;
             display: inline-block;
         }
@@ -248,7 +258,10 @@
                         $headers = ['読了日' => '読了日', 'タイトル' => 'タイトル', '作者' => '作者', '出版社' => '出版社', '初版日' => '初版日', '評価' => '評価'];
                         foreach ($headers as $key => $label) {
                             $order = ($currentSort === $key && $currentOrder === 'ASC') ? 'DESC' : 'ASC';
-                            echo "<th><a href=\"?action=reading_records&sort=$key&order=$order\">$label</a></th>";
+                            $dateColumn = in_array($key, ['読了日', '初版日'], true)
+                                ? ' class="date-column"'
+                                : '';
+                            echo "<th$dateColumn><a href=\"?action=reading_records&sort=$key&order=$order\">$label</a></th>";
                         }
                         ?>
                         <th>操作</th>
@@ -257,11 +270,11 @@
                 <tbody>
                     <?php foreach ($records as $record): ?>
                         <tr>
-                            <td><?php echo htmlspecialchars($record['読了日']); ?></td>
+                            <td class="date-column"><?php echo htmlspecialchars($record['読了日']); ?></td>
                             <td><?php echo htmlspecialchars($record['タイトル']); ?></td>
                             <td><?php echo htmlspecialchars($record['作者']); ?></td>
                             <td><?php echo htmlspecialchars($record['出版社']); ?></td>
-                            <td><?php echo htmlspecialchars($record['初版日']); ?></td>
+                            <td class="date-column"><?php echo htmlspecialchars($record['初版日']); ?></td>
                             <td><?php echo $record['評価コード名'] !== null && $record['評価コード名'] !== '' ? htmlspecialchars($record['評価コード名']) : ''; ?></td>
                             <td><a href="?action=edit_reading_record&id=<?php echo $record['連番']; ?>" class="btn-edit">編集</a></td>
                         </tr>
