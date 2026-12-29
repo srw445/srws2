@@ -74,6 +74,7 @@ class VideoController {
             '映画館' => $_POST['映画館'] ?? '',
             '評価' => $_POST['評価'] ?? '',
             '備考' => $_POST['備考'] ?? '',
+            'あらすじ' => $_POST['あらすじ'] ?? '',
             'ユーザID' => $_SESSION['user_id'] ?? '',
         ];
         $model = new VideoRecord();
@@ -113,6 +114,7 @@ class VideoController {
             '映画館' => $_POST['映画館'] ?? '',
             '評価' => $_POST['評価'] ?? '',
             '備考' => $_POST['備考'] ?? '',
+            'あらすじ' => $_POST['あらすじ'] ?? '',
         ];
         $model = new VideoRecord();
         $result = $model->updateVideoRecord($id, $data, $_SESSION['user_id']);

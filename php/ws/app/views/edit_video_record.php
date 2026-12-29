@@ -120,6 +120,12 @@
                             </select>
                         </div>
                         <div class="col-12">
+                            <label for="synopsis" class="form-label">あらすじ</label>
+                            <textarea class="form-control" id="synopsis" name="あらすじ"
+                                      rows="6" maxlength="5000"><?php echo htmlspecialchars($record['あらすじ'] ?? ''); ?></textarea>
+                            <div class="form-text">最大5000文字</div>
+                        </div>
+                        <div class="col-12">
                             <label for="notes" class="form-label">備考</label>
                             <textarea class="form-control" id="notes" name="備考"
                                       rows="4"><?php echo htmlspecialchars($record['備考'] ?? ''); ?></textarea>

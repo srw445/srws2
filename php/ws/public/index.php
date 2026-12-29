@@ -15,6 +15,7 @@ require_once '../app/controllers/KubunCodeController.php';
 require_once '../app/models/KubunCode.php';
 require_once '../app/controllers/AssetKubunMasterController.php';
 require_once '../app/controllers/AssetMasterController.php';
+require_once '../app/controllers/UserManagementController.php';
 require_once '../app/controllers/RssFeedController.php';
 require_once '../app/controllers/AssetSummaryController.php';
 require_once '../app/controllers/FreeeTransactionController.php';
@@ -34,6 +35,12 @@ require_once '../app/controllers/HealthCheckController.php';
     'update_asset_kubun_master' => [AssetKubunMasterController::class, 'update'],
     'add_asset_kubun_master' => [AssetKubunMasterController::class, 'add'],
     'insert_asset_kubun_master' => [AssetKubunMasterController::class, 'insert'],
+    'user_management' => [UserManagementController::class, 'index'],
+    'add_user_management' => [UserManagementController::class, 'add'],
+    'insert_user_management' => [UserManagementController::class, 'insert'],
+    'edit_user_management' => [UserManagementController::class, 'edit'],
+    'update_user_management' => [UserManagementController::class, 'update'],
+    'delete_user_management' => [UserManagementController::class, 'delete'],
     'login' => [LoginController::class, 'index'],
     'authenticate' => [LoginController::class, 'authenticate'],
     'main' => [MainController::class, 'index'],

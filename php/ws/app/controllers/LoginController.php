@@ -7,8 +7,8 @@ class LoginController {
 
     public function authenticate() {
         if ($_SERVER["REQUEST_METHOD"] == "POST") {
-            $username = $_POST['user_id'];
-            $password = $_POST['password'];
+            $username = $_POST['user_id'] ?? '';
+            $password = $_POST['password'] ?? '';
 
             // モデルを使って認証
             $userModel = new User();
@@ -25,12 +25,12 @@ class LoginController {
                 // エラーメッセージを表示してログイン画面に戻る
                 // ログイン試行は失敗として記録
                 $userModel->recordLoginAttempt($username, $password, '0');
-                echo "<p>データベースエラー: $result</p>";
+                $loginError = 'データベースエラー: ' . $result;
                 include '../app/views/login.php';
             } else {
                 // 認証失敗メッセージを表示してログイン画面に戻る
                 $userModel->recordLoginAttempt($username, $password, '0');
-                echo "<p>ユーザー名またはパスワードが間違っています。</p>";
+                $loginError = 'ユーザーIDまたはパスワードが間違っています。';
                 include '../app/views/login.php';
             }
         } else {

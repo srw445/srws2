@@ -50,6 +50,7 @@ class ReadingController {
             '読了日' => !empty($_POST['読了日']) ? $_POST['読了日'] : null,
             '表紙ファイル名' => $_POST['表紙ファイル名'] ?? '',
             '備考' => $_POST['備考'] ?? '',
+            'あらすじ' => $_POST['あらすじ'] ?? '',
             '評価' => $_POST['評価'] ?? '',
             'ユーザID' => $_SESSION['user_id'] ?? '',
         ];
@@ -103,6 +104,7 @@ class ReadingController {
             '読了日' => !empty($_POST['読了日']) ? $_POST['読了日'] : null,
             '表紙ファイル名' => $_POST['表紙ファイル名'] ?? '',
             '備考' => $_POST['備考'] ?? '',
+            'あらすじ' => $_POST['あらすじ'] ?? '',
             '評価' => $_POST['評価'] ?? '',
         ];
         $readingRecordModel = new ReadingRecord();

@@ -260,6 +260,10 @@
                     <div class="menu-btn-icon">💎</div>
                     <div class="menu-btn-label">資産マスタ</div>
                 </a>
+                <a href="?action=user_management" class="menu-btn">
+                    <div class="menu-btn-icon">👤</div>
+                    <div class="menu-btn-label">ユーザー管理</div>
+                </a>
             </div>
         </div>
         

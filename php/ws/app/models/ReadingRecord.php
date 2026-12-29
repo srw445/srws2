@@ -86,6 +86,7 @@ class ReadingRecord {
                 $data['表紙ファイル名'],
                 $data['備考'],
                 $data['評価'],
+                $data['あらすじ'],
                 $id
             ]);
             return $stmt->rowCount() > 0;
@@ -115,7 +116,8 @@ class ReadingRecord {
                 $data['読了日'],
                 $data['表紙ファイル名'],
                 $data['備考'],
-                $data['評価']
+                $data['評価'],
+                $data['あらすじ']
             ]);
             return $pdo->lastInsertId();
         } catch (PDOException $e) {

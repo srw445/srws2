@@ -67,6 +67,7 @@ class VideoRecord {
                 $data['映画館'],
                 $data['評価'],
                 $data['備考'],
+                $data['あらすじ'],
                 '0'
             ]);
             return $pdo->lastInsertId();
@@ -89,6 +90,7 @@ class VideoRecord {
                 $data['映画館'],
                 $data['評価'],
                 $data['備考'],
+                $data['あらすじ'],
                 $id,
                 $userId
             ]);
